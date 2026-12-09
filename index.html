@@ -1,249 +1,137 @@
 <!DOCTYPE html>
-<html xmlns='http://www.w3.org/1999/xhtml' lang='' xml:lang=''>
+<html lang="en">
 <head>
-	<base href="https://cdn.jsdelivr.net/gh/web-ports/yomi-hustle@main/">
-	<meta charset='utf-8' />
-	<meta name='viewport' content='width=device-width, user-scalable=no' />
-	<title>Your Only Move Is HUSTLE</title>
-	<style type='text/css'>
-
-		body {
-			touch-action: none;
-			margin: 0;
-			border: 0 none;
-			padding: 0;
-			text-align: center;
-			background-color: black;
-		}
-
-		#canvas {
-			display: block;
-			margin: 0;
-			color: white;
-		}
-
-		#canvas:focus {
-			outline: none;
-		}
-
-		.godot {
-			font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-			color: #e0e0e0;
-			background-color: #3b3943;
-			background-image: linear-gradient(to bottom, #403e48, #35333c);
-			border: 1px solid #45434e;
-			box-shadow: 0 0 1px 1px #2f2d35;
-		}
-
-
-		/* Status display
-		 * ============== */
-
-		#status {
-			position: absolute;
-			left: 0;
-			top: 0;
-			right: 0;
-			bottom: 0;
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			/* don't consume click events - make children visible explicitly */
-			visibility: hidden;
-		}
-
-		#status-progress {
-			width: 366px;
-			height: 7px;
-			background-color: #38363A;
-			border: 1px solid #444246;
-			padding: 1px;
-			box-shadow: 0 0 2px 1px #1B1C22;
-			border-radius: 2px;
-			visibility: visible;
-		}
-
-		@media only screen and (orientation:portrait) {
-			#status-progress {
-				width: 61.8%;
-			}
-		}
-
-		#status-progress-inner {
-			height: 100%;
-			width: 0;
-			box-sizing: border-box;
-			transition: width 0.5s linear;
-			background-color: #202020;
-			border: 1px solid #222223;
-			box-shadow: 0 0 1px 1px #27282E;
-			border-radius: 3px;
-		}
-
-		#status-indeterminate {
-			height: 42px;
-			visibility: visible;
-			position: relative;
-		}
-
-		#status-indeterminate > div {
-			width: 4.5px;
-			height: 0;
-			border-style: solid;
-			border-width: 9px 3px 0 3px;
-			border-color: #2b2b2b transparent transparent transparent;
-			transform-origin: center 21px;
-			position: absolute;
-		}
-
-		#status-indeterminate > div:nth-child(1) { transform: rotate( 22.5deg); }
-		#status-indeterminate > div:nth-child(2) { transform: rotate( 67.5deg); }
-		#status-indeterminate > div:nth-child(3) { transform: rotate(112.5deg); }
-		#status-indeterminate > div:nth-child(4) { transform: rotate(157.5deg); }
-		#status-indeterminate > div:nth-child(5) { transform: rotate(202.5deg); }
-		#status-indeterminate > div:nth-child(6) { transform: rotate(247.5deg); }
-		#status-indeterminate > div:nth-child(7) { transform: rotate(292.5deg); }
-		#status-indeterminate > div:nth-child(8) { transform: rotate(337.5deg); }
-
-		#status-notice {
-			margin: 0 100px;
-			line-height: 1.3;
-			visibility: visible;
-			padding: 4px 6px;
-			visibility: visible;
-		}
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, user-scalable=no" />
+	<title>YOMI Hustle web loader</title>
+	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+	<style>
+		html, body { margin: 0; height: 100%; background: #111; color: #e8e8e8; font-family: system-ui, sans-serif; }
+		body { touch-action: none; }
+		#canvas { display: none; margin: 0; }
+		#canvas:focus { outline: none; }
+		#setup { max-width: 560px; margin: 0 auto; padding: 48px 20px; }
+		h1 { font-size: 22px; margin: 0 0 8px; }
+		p { line-height: 1.5; color: #bbb; }
+		.box { background: #1c1c1f; border: 1px solid #333; border-radius: 8px; padding: 16px; margin: 16px 0; }
+		.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+		button, label.btn { background: #2d6cdf; color: #fff; border: 0; border-radius: 6px; padding: 10px 16px; font-size: 15px; cursor: pointer; }
+		button.secondary, label.btn.secondary { background: #333; }
+		button:disabled { opacity: .5; cursor: default; }
+		input[type=file] { display: none; }
+		code { background: #2a2a2e; padding: 1px 5px; border-radius: 4px; }
+		#status { min-height: 1.5em; color: #9ad; }
+		#error { color: #f77; white-space: pre-wrap; }
+		small { color: #888; }
 	</style>
-<link id='-gd-engine-icon' rel='icon' type='image/png' href='index.icon.png' />
-<link rel='apple-touch-icon' href='index.apple-touch-icon.png'/>
-
 </head>
 <body>
-	<canvas id='canvas'>
-		HTML5 canvas appears to be unsupported in the current browser.<br />
-		Please try updating or use a different browser.
-	</canvas>
-	<div id='status'>
-		<div id='status-progress' style='display: none;' oncontextmenu='event.preventDefault();'><div id ='status-progress-inner'></div></div>
-		<div id='status-indeterminate' style='display: none;' oncontextmenu='event.preventDefault();'>
-			<div></div>
-			<div></div>
-			<div></div>
-			<div></div>
-			<div></div>
-			<div></div>
-			<div></div>
-			<div></div>
+	<canvas id="canvas">Your browser does not support the HTML5 canvas.</canvas>
+
+	<div id="setup">
+		<h1>YOMI Hustle web loader</h1>
+		<p>This page runs the game from <b>your own copy</b>. It doesn't include any game files. Your file stays in this browser and isn't uploaded anywhere.</p>
+
+		<div class="box">
+			<div><b>Game file:</b> <span id="game-name">none yet</span></div>
+			<p><small>In Steam, right-click the game, then pick Manage, then Browse local files. Choose <code>YourOnlyMoveIsHUSTLE.pck</code>. If there is no .pck, choose the <code>.exe</code> instead.</small></p>
+			<div class="row">
+				<label class="btn secondary" for="game-file" id="game-pick">Choose game file</label>
+				<input type="file" id="game-file" accept=".pck,.exe" />
+				<button id="play" disabled>Play</button>
+				<button class="secondary" id="forget" hidden>Remove saved game file</button>
+			</div>
 		</div>
-		<div id='status-notice' class='godot' style='display: none;'></div>
+
+		<div id="status"></div>
+		<div id="error"></div>
 	</div>
 
-	<script type='text/javascript' src='index.js'></script>
-	<script type='text/javascript'>//<![CDATA[
+	<script src="index.js"></script>
+	<script src="webport/pck.js"></script>
+	<script src="webport/storage.js"></script>
+	<script>
+	(async () => {
+		const $ = (id) => document.getElementById(id);
+		const status = (t) => { $('status').textContent = t; };
+		const fail = (e) => { console.error(e); $('error').textContent = (e && e.message) || String(e); status(''); };
 
-		const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18868128,"index.wasm":17862218},"focusCanvas":true,"gdnativeLibs":[]};
-		var engine = new Engine(GODOT_CONFIG);
+		async function refresh() {
+			const meta = await WebportStorage.getGameMeta();
+			$('game-name').textContent = meta ? `${meta.name} (${(meta.size / 1048576).toFixed(1)} MB)` : 'none yet';
+			$('play').disabled = !meta;
+			$('forget').hidden = !meta;
+		}
 
-		(function() {
-			const INDETERMINATE_STATUS_STEP_MS = 100;
-			var statusProgress = document.getElementById('status-progress');
-			var statusProgressInner = document.getElementById('status-progress-inner');
-			var statusIndeterminate = document.getElementById('status-indeterminate');
-			var statusNotice = document.getElementById('status-notice');
+		$('game-file').addEventListener('change', async (ev) => {
+			const file = ev.target.files[0];
+			ev.target.value = '';
+			if (!file) return;
+			$('error').textContent = '';
+			try {
+				status('Checking the file...');
+				const pack = await WebportPck.locatePack(file);
+				const { header, files } = await WebportPck.readIndex(pack);
+				if (header.major !== 3) throw new Error(`This game uses Godot ${header.major}.${header.minor}, but this loader runs Godot 3 games.`);
+				if (!files.some((f) => f.path === 'res://project.binary')) throw new Error('This file is not an exported Godot game.');
+				status('Saving the file in this browser...');
+				await WebportStorage.saveGame(file);
+				status(`Ready. Engine version in the file: ${header.major}.${header.minor}.${header.patch}.`);
+				await refresh();
+			} catch (e) { fail(e); }
+		});
 
-			var initializing = true;
-			var statusMode = 'hidden';
+		$('forget').addEventListener('click', async () => {
+			await WebportStorage.clearGame();
+			status('Removed.');
+			await refresh();
+		});
 
-			var animationCallbacks = [];
-			function animate(time) {
-				animationCallbacks.forEach(callback => callback(time));
-				requestAnimationFrame(animate);
-			}
-			requestAnimationFrame(animate);
+		$('play').addEventListener('click', async () => {
+			$('error').textContent = '';
+			$('play').disabled = true;
+			try {
+				if (!Engine.isWebGLAvailable()) throw new Error('WebGL is not available in this browser.');
+				const game = await WebportStorage.getGame();
+				if (!game) throw new Error('No game file is saved yet.');
 
-			function setStatusMode(mode) {
+				status('Loading web patches...');
+				const manifest = await (await fetch('webport/patch/manifest.json')).json();
+				const files = await Promise.all(Object.entries(manifest.files).map(async ([res, rel]) => ({
+					path: res,
+					data: new Uint8Array(await (await fetch('webport/patch/' + rel)).arrayBuffer()),
+				})));
 
-				if (statusMode === mode || !initializing)
-					return;
-				[statusProgress, statusIndeterminate, statusNotice].forEach(elem => {
-					elem.style.display = 'none';
+				status('Applying web patches to your game file...');
+				const built = await WebportPck.buildPatchedPack(game, {
+					files, settings: manifest.settings, prependSettings: manifest.prependSettings,
 				});
-				animationCallbacks = animationCallbacks.filter(function(value) {
-					return (value != animateStatusIndeterminate);
+				const packBuffer = await built.blob.arrayBuffer();
+
+				status('Starting the engine...');
+				const engine = new Engine({
+					executable: 'index',
+					canvasResizePolicy: 2,
+					focusCanvas: true,
+					args: [],
+					onProgress: (cur, total) => { if (total) status(`Loading engine... ${Math.round(cur / total * 100)}%`); },
+					onExit: () => { $('setup').style.display = ''; $('canvas').style.display = 'none'; status('The game closed.'); },
 				});
-				switch (mode) {
-					case 'progress':
-						statusProgress.style.display = 'block';
-						break;
-					case 'indeterminate':
-						statusIndeterminate.style.display = 'block';
-						animationCallbacks.push(animateStatusIndeterminate);
-						break;
-					case 'notice':
-						statusNotice.style.display = 'block';
-						break;
-					case 'hidden':
-						break;
-					default:
-						throw new Error('Invalid status mode');
-				}
-				statusMode = mode;
+				await engine.init('index');
+				await engine.preloadFile(packBuffer, 'game.pck');
+				$('setup').style.display = 'none';
+				$('canvas').style.display = 'block';
+				await engine.start({ args: ['--main-pack', 'game.pck'] });
+			} catch (e) {
+				$('setup').style.display = '';
+				$('canvas').style.display = 'none';
+				$('play').disabled = false;
+				fail(e);
 			}
+		});
 
-			function animateStatusIndeterminate(ms) {
-				var i = Math.floor(ms / INDETERMINATE_STATUS_STEP_MS % 8);
-				if (statusIndeterminate.children[i].style.borderTopColor == '') {
-					Array.prototype.slice.call(statusIndeterminate.children).forEach(child => {
-						child.style.borderTopColor = '';
-					});
-					statusIndeterminate.children[i].style.borderTopColor = '#dfdfdf';
-				}
-			}
-
-			function setStatusNotice(text) {
-				while (statusNotice.lastChild) {
-					statusNotice.removeChild(statusNotice.lastChild);
-				}
-				var lines = text.split('\n');
-				lines.forEach((line) => {
-					statusNotice.appendChild(document.createTextNode(line));
-					statusNotice.appendChild(document.createElement('br'));
-				});
-			};
-
-			function displayFailureNotice(err) {
-				var msg = err.message || err;
-				console.error(msg);
-				setStatusNotice(msg);
-				setStatusMode('notice');
-				initializing = false;
-			};
-
-			if (!Engine.isWebGLAvailable()) {
-				displayFailureNotice('WebGL not available');
-			} else {
-				setStatusMode('indeterminate');
-				engine.startGame({
-					'onProgress': function (current, total) {
-						if (total > 0) {
-							statusProgressInner.style.width = current/total * 100 + '%';
-							setStatusMode('progress');
-							if (current === total) {
-								// wait for progress bar animation
-								setTimeout(() => {
-									setStatusMode('indeterminate');
-								}, 500);
-							}
-						} else {
-							setStatusMode('indeterminate');
-						}
-					},
-				}).then(() => {
-					setStatusMode('hidden');
-					initializing = false;
-				}, displayFailureNotice);
-			}
-		})();
-	//]]></script>
+		try { await refresh(); } catch (e) { fail(e); }
+	})();
+	</script>
 </body>
 </html>
-

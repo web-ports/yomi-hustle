@@ -1,0 +1,14 @@
+{
+  "files": {
+    "res://webport/WebPatch.gd": "WebPatch.gd"
+  },
+  "prependSettings": {
+    "autoload/Steam": "*res://Steam.gd"
+  },
+  "settings": {
+    "autoload/WebPatch": "*res://webport/WebPatch.gd"
+  },
+  "_notes": {
+    "autoload/Steam": "1.11 ships a GDScript Steam wrapper (res://Steam.gd) that falls back to stubs without GodotSteam; on desktop the GodotSteam engine singleton provides the global name, so on the web the autoload itself must be a singleton."
+  }
+}
